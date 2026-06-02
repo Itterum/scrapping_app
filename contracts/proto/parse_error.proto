@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package scraper.contracts.v1;
+
+option go_package = "github.com/scraper-platform/contracts/gen/go/scraper/contracts/v1;contractsv1";
+
+message ParseError {
+  string job_id = 1;
+  string run_id = 2;
+  string source_id = 3;
+  string url = 4;
+  string error_type = 5;
+  string message = 6;
+  int32 attempt = 7;
+  int32 max_attempts = 8;
+  string occurred_at = 9;
+}

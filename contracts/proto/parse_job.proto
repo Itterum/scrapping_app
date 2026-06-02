@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package scraper.contracts.v1;
+
+option go_package = "github.com/scraper-platform/contracts/gen/go/scraper/contracts/v1;contractsv1";
+
+message ParseJob {
+  string job_id = 1;
+  string run_id = 2;
+  string source_id = 3;
+  string url = 4;
+  string job_type = 5;
+  string parser_script = 6;
+  string profile_id = 7;
+  string proxy_id = 8;
+  int32 attempt = 9;
+  int32 max_attempts = 10;
+  string created_at = 11;
+  string trace_id = 12;
+}

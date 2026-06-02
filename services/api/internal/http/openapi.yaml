@@ -1,0 +1,302 @@
+openapi: 3.0.3
+info:
+  title: Scraper Platform API
+  version: 0.1.0
+  description: MVP API for managing scraping sources, jobs, runs, and results.
+servers:
+  - url: http://localhost:8080
+paths:
+  /health:
+    get:
+      summary: Health check
+      operationId: getHealth
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /sources:
+    post:
+      summary: Create or update a source
+      operationId: createSource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SourceInput"
+            example:
+              id: source_demo
+              name: Demo Source
+              baseUrl: https://example.com
+              type: browser
+              enabled: true
+              schedule: "*/1 * * * *"
+              parserScript: demo_parser
+              concurrency: 1
+              rateLimitPerMinute: 10
+      responses:
+        "201":
+          description: Source saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Source"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    get:
+      summary: List sources
+      operationId: listSources
+      responses:
+        "200":
+          description: Sources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Source"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /jobs:
+    post:
+      summary: Create and publish a manual job
+      operationId: createJob
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateJobRequest"
+            example:
+              sourceId: source_demo
+              url: https://example.com
+      responses:
+        "201":
+          description: Job created and published to Kafka
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    get:
+      summary: List jobs
+      operationId: listJobs
+      responses:
+        "200":
+          description: Jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /runs/{id}:
+    get:
+      summary: Get a run by ID
+      operationId: getRun
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Run
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobRun"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          description: Run not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /results:
+    get:
+      summary: List saved results
+      operationId: listResults
+      responses:
+        "200":
+          description: Results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Result"
+        "500":
+          $ref: "#/components/responses/InternalError"
+components:
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          example: ok
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    SourceInput:
+      type: object
+      required: [name, baseUrl, enabled]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        baseUrl:
+          type: string
+          format: uri
+        type:
+          type: string
+          enum: [browser, http]
+          default: browser
+        enabled:
+          type: boolean
+        schedule:
+          type: string
+        parserScript:
+          type: string
+          default: demo_parser
+        concurrency:
+          type: integer
+          default: 1
+        rateLimitPerMinute:
+          type: integer
+          default: 10
+    Source:
+      allOf:
+        - $ref: "#/components/schemas/SourceInput"
+        - type: object
+          required: [id, createdAt, updatedAt]
+          properties:
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+    CreateJobRequest:
+      type: object
+      required: [sourceId, url]
+      properties:
+        sourceId:
+          type: string
+        url:
+          type: string
+          format: uri
+    Job:
+      type: object
+      required: [id, runId, sourceId, url, status, attempt, maxAttempts, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        runId:
+          type: string
+        sourceId:
+          type: string
+        url:
+          type: string
+          format: uri
+        jobType:
+          type: string
+        parserScript:
+          type: string
+        profileId:
+          type: string
+        proxyId:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [pending, success, failed]
+        attempt:
+          type: integer
+        maxAttempts:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    JobRun:
+      type: object
+      required: [id, sourceId, status, totalJobs, success, failed, pending, startedAt]
+      properties:
+        id:
+          type: string
+        sourceId:
+          type: string
+        status:
+          type: string
+        totalJobs:
+          type: integer
+        success:
+          type: integer
+        failed:
+          type: integer
+        pending:
+          type: integer
+        startedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type: string
+          format: date-time
+          nullable: true
+    Result:
+      type: object
+      additionalProperties: true
+      properties:
+        _id:
+          type: string
+        sourceId:
+          type: string
+        url:
+          type: string
+          format: uri
+        data:
+          type: object
+          additionalProperties: true
+        raw:
+          type: object
+          additionalProperties: true
+        firstSeenAt:
+          type: string
+          format: date-time
+        lastSeenAt:
+          type: string
+          format: date-time

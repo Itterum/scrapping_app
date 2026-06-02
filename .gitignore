@@ -1,0 +1,25 @@
+.DS_Store
+
+# Editor files
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+
+# Go
+bin/
+coverage.out
+
+# Node/Bun
+node_modules/
+
+# Local env
+.env
+.env.*
+!.env.example
+
+# Temporary files
+tmp/
+temp/
