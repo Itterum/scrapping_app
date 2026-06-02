@@ -1,7 +1,9 @@
 import { parseDemo } from "./demo";
+import { parseHackerNewsFrontPage } from "./hackerNews";
 
 export const parsers = {
   demo_parser: parseDemo,
+  hacker_news_front_page: parseHackerNewsFrontPage,
 };
 
 export type ParserName = keyof typeof parsers;

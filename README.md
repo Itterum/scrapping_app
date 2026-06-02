@@ -250,6 +250,29 @@ Worker runner options:
 - `BROWSER_RUNNER=fetch`: fetches real HTML and runs the demo parser.
 - `BROWSER_RUNNER=mock`: returns deterministic demo HTML.
 
+Available parser scripts:
+
+- `demo_parser`: extracts `url`, page `<title>`, `timestamp`, and `htmlLength`.
+- `hacker_news_front_page`: extracts Hacker News front-page stories with `hnId`, `rank`, `title`, `url`, `points`, `author`, and `comments`.
+
+Create a Hacker News source:
+
+```bash
+curl -X POST http://localhost:8080/sources \
+  -H "Content-Type: application/json" \
+  -d '{
+    "id": "source_hacker_news",
+    "name": "Hacker News Front Page",
+    "baseUrl": "https://news.ycombinator.com/",
+    "type": "browser",
+    "enabled": true,
+    "schedule": "*/1 * * * *",
+    "parserScript": "hacker_news_front_page",
+    "concurrency": 1,
+    "rateLimitPerMinute": 10
+  }'
+```
+
 ## MVP Stubs
 
 - Real Mochi.js browser automation is not wired yet. The worker has a `BrowserRunner` interface and currently uses `fetch` or `mock`.

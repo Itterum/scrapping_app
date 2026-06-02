@@ -18,12 +18,7 @@ export interface ParseResult {
   sourceId: string;
   url: string;
   status: "success";
-  data: {
-    url: string;
-    title: string;
-    timestamp: string;
-    htmlLength: number;
-  };
+  data: unknown;
   finishedAt: string;
 }
 
